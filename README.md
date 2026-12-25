@@ -10,35 +10,8 @@
 
 개발 환경 설정과 실행·테스트 방법은 [앱 README](jesus_worship_calendar_app/README.md)를 참고하세요.
   
-## 📷 시연 화면
-
-1. **로그인/회원가입 화면**  
-   <img src="jesus_worship_calendar_app/images/login.jpg" width="220"/>
-   <img src="jesus_worship_calendar_app/images/signup.jpg" width="220"/>
-
-2. **캘린더 화면 (일정 확인)**  
-   <img src="jesus_worship_calendar_app/images/calendar1.jpg" width="220"/>
-   <img src="jesus_worship_calendar_app/images/calendar2.jpg" width="220"/>
-   
-3. **출석 체크 화면**  
-   <img src="jesus_worship_calendar_app/images/attendance1.jpg" width="220"/>
-   <img src="jesus_worship_calendar_app/images/attendance2.jpg" width="220"/>
-
-4. **음원 관리 화면**  
-   <img src="jesus_worship_calendar_app/images/audio1.jpg" width="200"/>
-   <img src="jesus_worship_calendar_app/images/audio2.jpg" width="200"/>
-   <img src="jesus_worship_calendar_app/images/audio3.jpg" width="200"/>
-   <img src="jesus_worship_calendar_app/images/audio4.jpg" width="200"/>
-   
-
-5. **영상 관리 화면**  
-   <img src="jesus_worship_calendar_app/images/video1.jpg" width="200"/>
-   <img src="jesus_worship_calendar_app/images/video2.jpg" width="200"/>
-   <img src="jesus_worship_calendar_app/images/video3.jpg" width="200"/>
-   <img src="jesus_worship_calendar_app/images/video4.jpg" width="200"/>
-   
-## 🧭 새 버전(jesus light) 와이어프레임
-지금 앱을 고쳐서 만들 새 버전의 화면입니다. 교사 화면 162개와 학생 화면 81개를 앱을 쓰는 순서대로 놓았습니다.
+## 📷 화면 (와이어프레임)
+새로 만드는 jesus light의 화면입니다. 교사 화면 162개와 학생 화면 81개를 앱을 쓰는 순서대로 놓았습니다.
 파란 점선은 새로 만들거나 바꿀 부분이고, 이름과 자료는 모두 예시입니다.
 
 **전체 보기:** [docs/wireframe/index.html](docs/wireframe/index.html)을 내려받아 브라우저로 열어 주세요. GitHub에서는 화면 대신 코드가 보입니다.
