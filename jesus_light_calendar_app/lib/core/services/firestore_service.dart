@@ -1,5 +1,4 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_storage/firebase_storage.dart' as fb_storage;
 import 'package:file_picker/file_picker.dart';
 import 'dart:io' show File;
@@ -7,7 +6,6 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:path/path.dart' as p;
 
 import '../../features/audio/audio.dart';
-import '../models/user.dart';
 
 class FirestoreService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
@@ -15,78 +13,6 @@ class FirestoreService {
       fb_storage.FirebaseStorage.instance;
 
   FirestoreService();
-
-  // ───────────────────────────────── Users ─────────────────────────────────
-
-  Future<List<UserModel>> getStudents() async {
-    final snap =
-        await _db.collection('users').where('role', isEqualTo: 'student').get();
-    return snap.docs.map((d) {
-      final data = d.data();
-      return UserModel(
-        uid: d.id,
-        email: data['email'] as String,
-        role: data['role'] as String,
-        name: data['name'] as String?,
-      );
-    }).toList();
-  }
-
-  Future<({String email, String password})> createStudentAccount({
-    required String name,
-    required String email,
-  }) async {
-    final callable = FirebaseFunctions.instanceFor(region: 'us-central1')
-        .httpsCallable('createStudentAccount');
-    final result = await callable.call({'name': name, 'email': email});
-    final data = result.data;
-    if (data is! Map ||
-        data['email'] is! String ||
-        data['password'] is! String) {
-      throw const FormatException('학생 계정 생성 결과를 읽을 수 없습니다.');
-    }
-    return (
-      email: data['email'] as String,
-      password: data['password'] as String
-    );
-  }
-
-  Future<void> deleteStudentRosterAndAttendance(String studentUid) async {
-    final callable = FirebaseFunctions.instanceFor(region: 'us-central1')
-        .httpsCallable('deleteStudentRosterAndAttendance');
-    await callable.call({'studentUid': studentUid});
-  }
-
-  // ─────────────────────────────── Attendance ───────────────────────────────
-
-  String _attId(String uid) {
-    final d = DateTime.now().toIso8601String().split('T').first;
-    return '${uid}_$d';
-  }
-
-  Future<DocumentSnapshot<Map<String, dynamic>>> getAttendanceRecord(
-      String uid) {
-    final docId = _attId(uid);
-    return _db.collection('attendance').doc(docId).get();
-  }
-
-  Future<String?> todayStatus(String uid) async {
-    final doc = await getAttendanceRecord(uid);
-    if (!doc.exists) return null;
-    return doc.get('attended') as String?;
-  }
-
-  Future<void> recordAttendance({
-    required String uid,
-    required String status,
-    String? reason,
-  }) {
-    return _db.collection('attendance').doc(_attId(uid)).set({
-      'attended': status,
-      if (reason != null) 'reason': reason,
-      'timestamp': FieldValue.serverTimestamp(),
-    });
-  }
 
   // ──────────────────────────────── Audios ─────────────────────────────────
 

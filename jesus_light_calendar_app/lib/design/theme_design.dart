@@ -35,6 +35,15 @@ abstract final class AppColors {
   /// 달력에서 일정이 있는 날의 점
   static const eventDot = Color(0xFF5B8DEF);
 
+  /// 출석부 날짜 줄의 바탕
+  static const tableHead = Color(0xFFEFEFEF);
+
+  /// 출석부의 결석(×)
+  static const absent = Color(0xFF777777);
+
+  /// 출석 대상이 아닌 칸(-)
+  static const notTarget = Color(0xFFBBBBBB);
+
   /// 스크롤로 고를 때 가운데 줄의 바탕
   static const wheelLine = Color(0xFFE4E4E4);
 }

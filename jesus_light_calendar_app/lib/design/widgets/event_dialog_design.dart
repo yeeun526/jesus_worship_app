@@ -138,12 +138,12 @@ class _EventDialogState extends State<EventDialog> {
             },
           ),
           const SizedBox(height: 12),
-          _Line(
+          DialogLine(
             text: '날짜: ${DateFormat('yyyy-MM-dd').format(_day)}',
             action: '변경',
             onPressed: _saving ? null : _pickDate,
           ),
-          _Line(
+          DialogLine(
             text: '시간: ${formatTime(_date)}',
             action: _pickingTime ? '확인' : '변경',
             onPressed: _saving ? null : _toggleTime,
@@ -159,39 +159,6 @@ class _EventDialogState extends State<EventDialog> {
             ),
         ],
       ),
-    );
-  }
-}
-
-/// "날짜: 2027-01-09   변경"
-class _Line extends StatelessWidget {
-  const _Line({required this.text, required this.action, this.onPressed});
-
-  final String text;
-  final String action;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(child: Text(text, style: const TextStyle(fontSize: 15))),
-        TextButton(
-          onPressed: onPressed,
-          style: TextButton.styleFrom(
-            foregroundColor: Colors.black,
-            padding: const EdgeInsets.only(left: 16),
-            alignment: Alignment.centerRight,
-          ),
-          child: Text(
-            action,
-            style: const TextStyle(
-              fontSize: 14,
-              decoration: TextDecoration.underline,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

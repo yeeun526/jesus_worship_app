@@ -10,10 +10,10 @@ import 'package:intl/intl.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 import 'core/providers/user_provider.dart';
+import 'design/attendance_page_design.dart';
 import 'design/login_page_design.dart';
 import 'design/start_page_design.dart';
 import 'design/theme_design.dart';
-import 'features/attendance/attendance_check_page.dart';
 import 'features/audio/audio_page.dart';
 import 'features/video/video_page.dart';
 
@@ -63,7 +63,7 @@ class MyApp extends StatelessWidget {
       routes: {
         '/login': (context) => const LoginPage(),
         '/calendar': (context) => const StartPage(),
-        '/attendance_check': (context) => const AttendanceCheckPage(),
+        '/attendance_check': (context) => const AttendancePage(),
         '/audio': (context) => const AudioPage(),
         '/video': (context) => const VideoPage(),
       },
