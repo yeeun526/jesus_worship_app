@@ -6,7 +6,6 @@ import 'dart:io' show File;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:path/path.dart' as p;
 
-import '../../features/calendar/event.dart';
 import '../../features/audio/audio.dart';
 import '../models/user.dart';
 
@@ -17,40 +16,6 @@ class FirestoreService {
 
   FirestoreService();
 
-  // ───────────────────────────────── Events ─────────────────────────────────
-
-  Stream<List<Event>> eventList() {
-    return _db
-        .collection('events')
-        .orderBy('date')
-        .snapshots()
-        .map((snap) => snap.docs.map((doc) {
-              final data = doc.data();
-              return Event(
-                id: doc.id,
-                title: data['title'] as String? ?? '',
-                date: (data['date'] as Timestamp).toDate(),
-                createdBy: data['createdBy'] as String?,
-              );
-            }).toList());
-  }
-
-  Future<void> addEvent(Event event) {
-    return _db.collection('events').add({
-      'title': event.title,
-      'date': Timestamp.fromDate(event.date),
-      'createdBy': event.createdBy,
-    });
-  }
-
-  Future<void> deleteEvent(String id) {
-    return _db.collection('events').doc(id).delete();
-  }
-
-  Future<void> updateEvent(Event event) async {
-    // 📌 모델의 id를 사용해서 해당 문서만 딱 골라 업데이트합니다.
-    await _db.collection('events').doc(event.id).update(event.toMap());
-  }
   // ───────────────────────────────── Users ─────────────────────────────────
 
   Future<List<UserModel>> getStudents() async {

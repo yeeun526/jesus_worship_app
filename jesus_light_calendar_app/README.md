@@ -75,7 +75,6 @@ flutter test
 
 - `lib/design/`: 화면의 모양 (`*_page_design.dart`), 앱 전체 색 (`theme_design.dart`)
 - `lib/function/`: 화면의 기능 (`*_page_function.dart`), Firebase 로그인 (`auth_service.dart`)
-- `lib/features/calendar/`: 캘린더 화면과 일정 모델
 - `lib/features/attendance/`: 출석 화면과 학생 모델
 - `lib/features/audio/`: 음원 화면과 음원 모델
 - `lib/features/video/`: 영상 목록 및 재생 화면
