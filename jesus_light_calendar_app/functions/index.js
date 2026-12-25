@@ -17,8 +17,32 @@ async function requireAdmin(request) {
 
   const adminDoc = await db.collection("users").doc(request.auth.uid).get();
   if (adminDoc.data()?.role !== "admin") {
-    throw new HttpsError("permission-denied", "관리자만 사용할 수 있습니다.");
+    throw new HttpsError("permission-denied", "교사만 사용할 수 있습니다.");
   }
+}
+
+const temporaryPassword = () => crypto.randomBytes(18).toString("base64url");
+
+/** 올해 5~19세가 되는 연도인지 한국 시간으로 확인한다. */
+function isStudentBirthYear(birthYear) {
+  const thisYear = new Date(Date.now() + 9 * 60 * 60 * 1000).getUTCFullYear();
+  const age = thisYear - birthYear + 1;
+  return Number.isInteger(birthYear) && age >= 5 && age <= 19;
+}
+
+/** 요청에 적힌 학생의 문서를 찾는다. 교사 계정은 찾지 않는다. */
+async function findStudent(request) {
+  const studentUid = typeof request.data?.studentUid === "string" ?
+    request.data.studentUid.trim() : "";
+  if (!studentUid) {
+    throw new HttpsError("invalid-argument", "학생 계정을 선택해 주세요.");
+  }
+
+  const student = await db.collection("users").doc(studentUid).get();
+  if (student.data()?.role !== "student") {
+    throw new HttpsError("not-found", "학생 계정을 찾을 수 없습니다.");
+  }
+  return student;
 }
 
 exports.createStudentAccount = onCall({region}, async (request) => {
@@ -28,6 +52,8 @@ exports.createStudentAccount = onCall({region}, async (request) => {
     request.data.name.trim() : "";
   const email = typeof request.data?.email === "string" ?
     request.data.email.trim().toLowerCase() : "";
+  // 태어난 연도를 보내지 않는 예전 앱에서도 학생을 추가할 수 있게 둔다.
+  const birthYear = request.data?.birthYear ?? null;
 
   if (!name || name.length > 80) {
     throw new HttpsError("invalid-argument", "학생 이름을 확인해 주세요.");
@@ -36,18 +62,27 @@ exports.createStudentAccount = onCall({region}, async (request) => {
     throw new HttpsError("invalid-argument", "학생 이메일을 확인해 주세요.");
   }
 
-  const password = crypto.randomBytes(18).toString("base64url");
-  const user = await auth.createUser({
-    email,
-    password,
-    displayName: name,
-  });
+  if (birthYear !== null && !isStudentBirthYear(birthYear)) {
+    throw new HttpsError("invalid-argument", "태어난 연도를 확인해 주세요.");
+  }
+
+  const password = temporaryPassword();
+  let user;
+  try {
+    user = await auth.createUser({email, password, displayName: name});
+  } catch (error) {
+    if (error.code === "auth/email-already-exists") {
+      throw new HttpsError("already-exists", "이미 등록된 이메일입니다.");
+    }
+    throw error;
+  }
 
   try {
     await db.collection("users").doc(user.uid).set({
       email,
       role: "student",
       name,
+      ...(birthYear === null ? {} : {birthYear}),
       managedStudent: true,
       requirePasswordChange: true,
       createdAt: FieldValue.serverTimestamp(),
@@ -64,7 +99,24 @@ exports.createStudentAccount = onCall({region}, async (request) => {
     throw error;
   }
 
-  return {email, password};
+  return {uid: user.uid, email, password};
+});
+
+exports.reissueStudentPassword = onCall({region}, async (request) => {
+  await requireAdmin(request);
+  const student = await findStudent(request);
+
+  const password = temporaryPassword();
+  const before = student.data().requirePasswordChange === true;
+  await student.ref.update({requirePasswordChange: true});
+  try {
+    await auth.updateUser(student.id, {password});
+  } catch (error) {
+    // 비밀번호가 그대로이므로 학생에게 변경을 요구하지 않는다.
+    await student.ref.update({requirePasswordChange: before});
+    throw error;
+  }
+  return {password};
 });
 
 exports.completeStudentPasswordChange = onCall({region}, async (request) => {
@@ -99,17 +151,8 @@ exports.deleteStudentRosterAndAttendance = onCall({
 }, async (request) => {
   await requireAdmin(request);
 
-  const studentUid = typeof request.data?.studentUid === "string" ?
-    request.data.studentUid.trim() : "";
-  if (!studentUid) {
-    throw new HttpsError("invalid-argument", "학생 계정을 선택해 주세요.");
-  }
-
-  const studentRef = db.collection("users").doc(studentUid);
-  const student = await studentRef.get();
-  if (student.data()?.role !== "student") {
-    throw new HttpsError("not-found", "학생 계정을 찾을 수 없습니다.");
-  }
+  const student = await findStudent(request);
+  const studentUid = student.id;
 
   let batch = db.batch();
   let operationCount = 0;
@@ -130,14 +173,16 @@ exports.deleteStudentRosterAndAttendance = onCall({
     if (operationCount >= 400) await commitIfNeeded();
   };
 
-  const attendance = await db.collection("attendance").get();
-  for (const month of attendance.docs) {
+  // 달 문서("2027-01")는 하위 days만 있고 문서 자체는 없다.
+  // get()에는 나오지 않으므로 listDocuments()로 찾는다.
+  const attendance = await db.collection("attendance").listDocuments();
+  for (const month of attendance) {
     if (month.id.startsWith(`${studentUid}_`)) {
-      await queueDelete(month.ref);
+      await queueDelete(month);
       continue;
     }
 
-    const days = await month.ref.collection("days").get();
+    const days = await month.collection("days").get();
     for (const day of days.docs) {
       const data = day.data();
       const updates = [];
@@ -151,8 +196,16 @@ exports.deleteStudentRosterAndAttendance = onCall({
     }
   }
 
-  await queueDelete(studentRef);
   await commitIfNeeded();
+
+  try {
+    await auth.deleteUser(studentUid);
+  } catch (error) {
+    if (error.code !== "auth/user-not-found") throw error;
+  }
+
+  // 명단은 맨 마지막에 지운다. 중간에 실패해도 다시 눌러 이어서 지울 수 있다.
+  await student.ref.delete();
 
   return {deleted: true};
 });

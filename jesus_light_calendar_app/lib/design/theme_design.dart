@@ -25,6 +25,27 @@ abstract final class AppColors {
 
   /// 오류 안내에만 쓰는 빨간색
   static const error = Color(0xFFB3261E);
+
+  /// 달력의 일요일과 공휴일
+  static const sunday = Color(0xFFC62828);
+
+  /// 달력의 토요일
+  static const saturday = Color(0xFF1A56C4);
+
+  /// 달력에서 일정이 있는 날의 점
+  static const eventDot = Color(0xFF5B8DEF);
+
+  /// 출석부 날짜 줄의 바탕
+  static const tableHead = Color(0xFFEFEFEF);
+
+  /// 출석부의 결석(×)
+  static const absent = Color(0xFF777777);
+
+  /// 출석 대상이 아닌 칸(-)
+  static const notTarget = Color(0xFFBBBBBB);
+
+  /// 스크롤로 고를 때 가운데 줄의 바탕
+  static const wheelLine = Color(0xFFE4E4E4);
 }
 
 /// 앱 전체의 색과 버튼 모양. 포인트 색을 정하면 이 파일만 고치면 된다.
@@ -75,6 +96,16 @@ ThemeData appTheme() {
       errorBorder: UnderlineInputBorder(
         borderSide: BorderSide(color: AppColors.error, width: 1.5),
       ),
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: Colors.white,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+    ),
+    drawerTheme: const DrawerThemeData(
+      backgroundColor: Colors.white,
+      surfaceTintColor: Colors.transparent,
+      width: 296,
     ),
     snackBarTheme: SnackBarThemeData(
       backgroundColor: AppColors.toast,

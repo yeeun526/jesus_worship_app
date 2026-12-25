@@ -42,9 +42,9 @@ cd ..
 firebase deploy --only firestore:rules,functions --project jesus-worship-d3648
 ```
 
-함수는 로그인된 사용자의 Firestore 역할이 `admin`인지 확인한 뒤 학생 계정을 생성하거나
-출석부 명단 및 출석 기록을 삭제합니다. 학생 삭제는 Firebase Authentication 로그인 계정을
-삭제하지 않습니다. 새 학생은 첫 로그인 시 임시 비밀번호를 변경해야 합니다.
+함수는 로그인된 사용자의 Firestore 역할이 `admin`인지 확인한 뒤 학생 계정을 만들고,
+임시 비밀번호를 재발급하고, 학생을 삭제합니다. 학생을 삭제하면 명단, 출석 기록,
+Firebase Authentication 로그인 계정을 함께 지웁니다. 새 학생은 첫 로그인 시 임시 비밀번호를 변경해야 합니다.
 
 앱에는 회원가입 화면이 없습니다. 최초 교사 계정은 Firebase Console의 Authentication에서
 만들고, Firestore의 `users/{uid}` 문서에 `role`을 `admin`으로 직접 지정하세요.
@@ -75,8 +75,6 @@ flutter test
 
 - `lib/design/`: 화면의 모양 (`*_page_design.dart`), 앱 전체 색 (`theme_design.dart`)
 - `lib/function/`: 화면의 기능 (`*_page_function.dart`), Firebase 로그인 (`auth_service.dart`)
-- `lib/features/calendar/`: 캘린더 화면과 일정 모델
-- `lib/features/attendance/`: 출석 화면과 학생 모델
 - `lib/features/audio/`: 음원 화면과 음원 모델
 - `lib/features/video/`: 영상 목록 및 재생 화면
 - `lib/core/`: 공통 provider, 위젯, Firebase 서비스와 공용 모델

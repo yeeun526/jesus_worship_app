@@ -33,7 +33,7 @@
 | `lib/design/theme_design.dart` | 앱 전체의 색. 색은 여기 `AppColors`에만 적는다 |
 | `lib/function/*_page_function.dart` | 화면의 기능과 판단. 위젯을 만들지 않는다 |
 | `lib/function/auth_service.dart` | Firebase 로그인 |
-| `lib/features/` | 아직 나누지 않은 예전 코드(캘린더, 출석부, 음원, 영상). 차례가 되면 위 구조로 옮긴다 |
+| `lib/features/` | 아직 나누지 않은 예전 코드(음원, 영상). 차례가 되면 위 구조로 옮긴다 |
 | `test/function/`, `test/design/` | 기능과 화면 테스트 |
 
 새 페이지를 나눌 때는 `login_page_design.dart`와 `login_page_function.dart`를 본보기로 쓴다.

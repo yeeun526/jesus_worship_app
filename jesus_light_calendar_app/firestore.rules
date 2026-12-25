@@ -13,12 +13,6 @@ service cloud.firestore {
           .data.role == 'admin';
     }
 
-    function isOwnAttendance(documentId) {
-      return signedIn()
-        && documentId.split('_')[0] == request.auth.uid
-        && documentId.matches('.*_[0-9]{4}-[0-9]{2}-[0-9]{2}');
-    }
-
     match /users/{userId} {
       allow read: if signedIn() && (request.auth.uid == userId || isAdmin());
       allow create: if signedIn()
@@ -31,6 +25,12 @@ service cloud.firestore {
         && request.resource.data.role == resource.data.role
         && request.resource.data.diff(resource.data)
           .affectedKeys().hasOnly(['privacyConsent']);
+      // 교사는 학생의 태어난 연도만 고칠 수 있다.
+      allow update: if isAdmin()
+        && resource.data.role == 'student'
+        && request.resource.data.birthYear is int
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly(['birthYear']);
       allow delete: if false;
     }
 
@@ -39,14 +39,12 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // 출석 기록은 교사만 읽고 쓴다.
     match /attendance/{documentId} {
-      allow read: if isAdmin() || isOwnAttendance(documentId);
-      allow create, update: if isOwnAttendance(documentId);
-      allow delete: if isAdmin();
+      allow read, write: if isAdmin();
 
       match /days/{dateId} {
-        allow read: if signedIn();
-        allow write: if isAdmin();
+        allow read, write: if isAdmin();
       }
     }
 

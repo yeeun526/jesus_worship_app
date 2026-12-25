@@ -2,9 +2,9 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'auth_service.dart';
 
-/// 계정 관리 화면의 기능
-class AccountPageFunction {
-  AccountPageFunction({AuthService? auth}) : _auth = auth ?? AuthService();
+/// 옆 메뉴의 기능
+class SideMenuFunction {
+  SideMenuFunction({AuthService? auth}) : _auth = auth ?? AuthService();
 
   final AuthService _auth;
 
