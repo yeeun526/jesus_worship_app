@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jesus_light_calendar_app/function/calendar_page_function.dart';
 import 'package:jesus_light_calendar_app/function/event.dart';
@@ -23,6 +25,52 @@ void main() {
       final function = CalendarPageFunction(events: events);
       expect(await function.save(event), isFalse);
       expect(await function.delete(event), isFalse);
+    });
+  });
+
+  group('일정 불러오기', () {
+    late StreamController<({List<Event> events, bool fromCache})> source;
+    late List<Object> seen;
+    late StreamSubscription<void> subscription;
+
+    setUp(() {
+      source = StreamController();
+      seen = [];
+      subscription = waitForServer(
+        source.stream,
+        limit: const Duration(milliseconds: 40),
+      ).listen(
+        (events) => seen.add(events.length),
+        onError: (Object error) => seen.add('실패'),
+      );
+    });
+    tearDown(() => subscription.cancel());
+
+    Future<void> pass(int milliseconds) =>
+        Future<void>.delayed(Duration(milliseconds: milliseconds));
+
+    test('저장된 일정이 없으면 실패로 보지 않고 서버의 답을 기다린다', () async {
+      source.add((events: [], fromCache: true));
+      await pass(5);
+      expect(seen, isEmpty);
+      source.add((events: [], fromCache: false));
+      await pass(80);
+      expect(seen, [0]);
+    });
+
+    test('서버의 답이 오지 않으면 실패를 알리고, 늦게 와도 보여준다', () async {
+      source.add((events: [], fromCache: true));
+      await pass(80);
+      expect(seen, ['실패']);
+      source.add((events: [event], fromCache: false));
+      await pass(5);
+      expect(seen, ['실패', 1]);
+    });
+
+    test('저장된 일정이 있으면 바로 보여준다', () async {
+      source.add((events: [event], fromCache: true));
+      await pass(5);
+      expect(seen, [1]);
     });
   });
 

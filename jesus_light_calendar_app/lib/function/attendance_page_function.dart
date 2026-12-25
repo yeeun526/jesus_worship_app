@@ -115,7 +115,14 @@ class AttendancePageFunction extends ChangeNotifier {
 
   /// 체크할 수 있는 칸인지. 아니면 "-"로 보여준다.
   bool canMark(Student student, DateTime sunday) =>
-      !sunday.isAfter(today) && isTarget(student, sunday);
+      whyNotMark(student, sunday) == null;
+
+  /// "-" 칸을 눌렀을 때 알려 줄 이유. 체크할 수 있는 칸이면 null이다.
+  String? whyNotMark(Student student, DateTime sunday) {
+    if (sunday.isAfter(today)) return '아직 오지 않은 날짜입니다.';
+    if (!isTarget(student, sunday)) return '학생을 추가하기 전 날짜라 체크할 수 없습니다.';
+    return null;
+  }
 
   Mark? markOf(Student student, DateTime sunday) {
     final key = (dayKey(sunday), student.uid);

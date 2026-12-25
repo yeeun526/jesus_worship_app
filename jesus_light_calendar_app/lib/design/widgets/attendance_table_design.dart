@@ -14,6 +14,7 @@ class AttendanceTable extends StatelessWidget {
     required this.selected,
     required this.onSelect,
     required this.onOpen,
+    required this.onBlocked,
   });
 
   final AttendancePageFunction function;
@@ -23,6 +24,9 @@ class AttendanceTable extends StatelessWidget {
   final Student? selected;
   final ValueChanged<Student> onSelect;
   final ValueChanged<Student> onOpen;
+
+  /// 체크할 수 없는 "-" 칸을 누르면 이유를 넘긴다.
+  final ValueChanged<String> onBlocked;
 
   static const _nameWidth = 96.0;
 
@@ -147,7 +151,11 @@ class AttendanceTable extends StatelessWidget {
   }
 
   Widget _cell(Student student, DateTime day) {
-    final canMark = function.canMark(student, day);
+    final reason = function.whyNotMark(student, day);
+    final canMark = reason == null;
+    final onTap = deleting
+        ? null
+        : () => canMark ? function.toggle(student, day) : onBlocked(reason);
     final mark = canMark ? function.markOf(student, day) : null;
     final (symbol, color, label) = switch (mark) {
       _ when !canMark => ('-', AppColors.notTarget, '대상 아님'),
@@ -159,11 +167,10 @@ class AttendanceTable extends StatelessWidget {
       label: '${student.name} ${day.month}월 ${day.day}일 $label',
       button: canMark && !deleting,
       excludeSemantics: true,
-      onTap: canMark && !deleting ? () => function.toggle(student, day) : null,
+      onTap: onTap,
       child: InkWell(
         key: ValueKey('${student.uid} ${day.day}'),
-        onTap:
-            canMark && !deleting ? () => function.toggle(student, day) : null,
+        onTap: onTap,
         child: Center(
           child: Text(
             symbol,

@@ -95,7 +95,7 @@ void main() {
   }
 
   group('출석표', () {
-    testWidgets('ATT-02, 03 빈칸에서 ○, ×, 빈칸으로 바뀌고 -는 눌리지 않는다', (tester) async {
+    testWidgets('ATT-02, 03 빈칸에서 ○, ×, 빈칸으로 바뀌고 -는 바뀌지 않는다', (tester) async {
       await open(tester);
       final seen = [symbol(tester, '강하은', 10)];
       for (var i = 0; i < 3; i++) {
@@ -109,6 +109,28 @@ void main() {
       await tap(tester, cell('강하은', 17));
       await tap(tester, cell('한지우', 3));
       expect(attendance.saves, hasLength(saves));
+    });
+
+    testWidgets('ATT-03 -를 누르면 이유를 하나만 알려 준다', (tester) async {
+      const future = '아직 오지 않은 날짜입니다.';
+      const before = '학생을 추가하기 전 날짜라 체크할 수 없습니다.';
+      await open(tester);
+      await tap(tester, cell('한지우', 3));
+      expect(find.text(before), findsOneWidget);
+      await tap(tester, cell('한지우', 17));
+      expect(find.text(future), findsOneWidget);
+      expect(find.text(before), findsNothing);
+
+      // 빨리 여러 번 눌러도 안내가 쌓이지 않는다.
+      for (var i = 0; i < 5; i++) {
+        await tester.tap(cell('강하은', 17));
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      await tester.pumpAndSettle(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      expect(find.text(future), findsNothing);
+      expect(attendance.saves, isEmpty);
     });
 
     testWidgets('ATT-03 저장에 실패하면 되돌리고 안내한다', (tester) async {
@@ -296,6 +318,9 @@ void main() {
       expect(find.text('학생 삭제'), findsNothing, reason: '고르기 전에는 눌리지 않는다');
       await tap(tester, cell('강하은', 10));
       expect(attendance.saves, isEmpty);
+      await tap(tester, cell('강하은', 17));
+      expect(find.byType(SnackBar), findsNothing);
+      await tap(tester, cell('강하은', 17));
       await tap(tester, find.text('선택한 학생 삭제'));
       expect(find.textContaining('강하은 학생의 명단'), findsOneWidget);
       service.fails = true;

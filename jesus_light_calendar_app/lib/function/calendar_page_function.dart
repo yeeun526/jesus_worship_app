@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
@@ -9,25 +11,22 @@ class EventService {
       FirebaseFirestore.instance.collection('events');
 
   /// 일정 전체. 누가 바꾸면 새 목록이 다시 온다.
-  Stream<List<Event>> watch() => _events
-          .orderBy('date')
-          .snapshots(includeMetadataChanges: true)
-          .map((snapshot) {
-        // 인터넷이 끊겼고 휴대폰에 저장된 일정도 없으면 "일정 없음"으로 볼 수 없다.
-        if (snapshot.docs.isEmpty && snapshot.metadata.isFromCache) {
-          throw FirebaseException(
-              plugin: 'cloud_firestore', code: 'unavailable');
-        }
-        return [
-          for (final doc in snapshot.docs)
-            Event(
-              id: doc.id,
-              title: doc.data()['title'] as String? ?? '',
-              date: (doc.data()['date'] as Timestamp).toDate(),
-              createdBy: doc.data()['createdBy'] as String?,
+  Stream<List<Event>> watch() => waitForServer(
+        _events.orderBy('date').snapshots(includeMetadataChanges: true).map(
+              (snapshot) => (
+                events: [
+                  for (final doc in snapshot.docs)
+                    Event(
+                      id: doc.id,
+                      title: doc.data()['title'] as String? ?? '',
+                      date: (doc.data()['date'] as Timestamp).toDate(),
+                      createdBy: doc.data()['createdBy'] as String?,
+                    ),
+                ],
+                fromCache: snapshot.metadata.isFromCache,
+              ),
             ),
-        ];
-      });
+      );
 
   Future<void> add(Event event) => _write((transaction) => transaction.set(
         _events.doc(),
@@ -50,6 +49,46 @@ class EventService {
         (transaction) async => change(transaction),
         timeout: const Duration(seconds: 10),
       );
+}
+
+/// 휴대폰에 저장된 일정이 없으면 "일정 없음"인지 아직 모르는 것이라 서버의 답을 기다린다.
+/// [limit] 안에 답이 없으면 실패로 알린다. 그 뒤에라도 답이 오면 목록을 보낸다.
+Stream<List<Event>> waitForServer(
+  Stream<({List<Event> events, bool fromCache})> source, {
+  Duration limit = const Duration(seconds: 10),
+}) {
+  Timer? timer;
+  late final StreamSubscription<void> subscription;
+  late final StreamController<List<Event>> controller;
+  controller = StreamController(
+    onListen: () => subscription = source.listen(
+      (snapshot) {
+        if (snapshot.events.isEmpty && snapshot.fromCache) {
+          timer ??= Timer(
+            limit,
+            () => controller.addError(TimeoutException('서버의 답이 없습니다.')),
+          );
+          return;
+        }
+        timer?.cancel();
+        timer = null;
+        controller.add(snapshot.events);
+      },
+      onError: (Object error, StackTrace stack) {
+        timer?.cancel();
+        controller.addError(error, stack);
+      },
+      onDone: () {
+        timer?.cancel();
+        controller.close();
+      },
+    ),
+    onCancel: () {
+      timer?.cancel();
+      return subscription.cancel();
+    },
+  );
+  return controller.stream;
 }
 
 /// 캘린더 화면의 기능

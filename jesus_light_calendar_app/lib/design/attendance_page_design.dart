@@ -45,8 +45,9 @@ class _AttendancePageState extends State<AttendancePage> {
     super.dispose();
   }
 
+  /// 여러 번 눌러도 안내가 쌓이지 않고 마지막 것만 남는다.
   void _toast(String text) => _messenger
-    ..hideCurrentSnackBar()
+    ..clearSnackBars()
     ..showSnackBar(SnackBar(content: Text(text)));
 
   Future<void> _manage() async {
@@ -160,6 +161,7 @@ class _AttendancePageState extends State<AttendancePage> {
       selected: _selected,
       onSelect: _select,
       onOpen: (student) => showStudentDialog(context, _function, student),
+      onBlocked: _toast,
     );
   }
 
