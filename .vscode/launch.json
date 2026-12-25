@@ -8,21 +8,21 @@
 
         
         {
-            "name": "jesus_worship_calendar_app",
-            "cwd": "jesus_worship_calendar_app",
+            "name": "jesus_light_calendar_app",
+            "cwd": "jesus_light_calendar_app",
             "request": "launch",
             "type": "dart"
         },
         {
-            "name": "jesus_worship_calendar_app (profile mode)",
-            "cwd": "jesus_worship_calendar_app",
+            "name": "jesus_light_calendar_app (profile mode)",
+            "cwd": "jesus_light_calendar_app",
             "request": "launch",
             "type": "dart",
             "flutterMode": "profile"
         },
         {
-            "name": "jesus_worship_calendar_app (release mode)",
-            "cwd": "jesus_worship_calendar_app",
+            "name": "jesus_light_calendar_app (release mode)",
+            "cwd": "jesus_light_calendar_app",
             "request": "launch",
             "type": "dart",
             "flutterMode": "release"
