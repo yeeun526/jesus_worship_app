@@ -3,11 +3,11 @@ import 'package:table_calendar/table_calendar.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/services/firestore_service.dart';
 import '../../core/widgets/permission_widget.dart';
 import '../../core/providers/user_provider.dart';
+import '../../function/account_page_function.dart';
 import 'event.dart';
 
 class CalendarPage extends StatefulWidget {
@@ -38,11 +38,6 @@ class _CalendarPageState extends State<CalendarPage> {
         automaticallyImplyLeading: false,
         actions: [
           IconButton(
-            icon: const Icon(Icons.privacy_tip_outlined),
-            tooltip: '개인정보 동의 설정',
-            onPressed: () => Navigator.pushNamed(context, '/privacy-consent'),
-          ),
-          IconButton(
             icon: const Icon(Icons.account_circle_outlined),
             tooltip: '계정 관리',
             onPressed: () => Navigator.pushNamed(context, '/account'),
@@ -51,10 +46,8 @@ class _CalendarPageState extends State<CalendarPage> {
             icon: const Icon(Icons.logout),
             tooltip: '로그아웃',
             onPressed: () async {
-              await FirebaseAuth.instance.signOut();
-              final prefs = await SharedPreferences.getInstance();
-              await prefs.setBool('isLoggedIn', false);
-              if (mounted) {
+              await AccountPageFunction().logout();
+              if (context.mounted) {
                 Navigator.pushNamedAndRemoveUntil(
                   context,
                   '/login',

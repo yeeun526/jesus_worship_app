@@ -1,6 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart' as fb_storage;
 import 'package:file_picker/file_picker.dart';
 import 'dart:io' show File;
@@ -9,12 +8,9 @@ import 'package:path/path.dart' as p;
 
 import '../../features/calendar/event.dart';
 import '../../features/audio/audio.dart';
-import '../models/task.dart';
 import '../models/user.dart';
 
 class FirestoreService {
-  static const privacyPolicyVersion = '2026-10-20-v2';
-
   final FirebaseFirestore _db = FirebaseFirestore.instance;
   final fb_storage.FirebaseStorage _storage =
       fb_storage.FirebaseStorage.instance;
@@ -57,85 +53,6 @@ class FirestoreService {
   }
   // ───────────────────────────────── Users ─────────────────────────────────
 
-  Future<void> createUserRecord({
-    required String uid,
-    required String email,
-    required String role,
-    String? name,
-  }) {
-    return _db.collection('users').doc(uid).set({
-      'email': email,
-      'role': role,
-      if (name != null) 'name': name,
-    });
-  }
-
-  Future<Map<String, dynamic>?> getPrivacyConsent(String uid) async {
-    final doc = await _db.collection('users').doc(uid).get();
-    final consent = doc.data()?['privacyConsent'];
-    if (consent is Map<String, dynamic>) return consent;
-    return null;
-  }
-
-  Future<bool> hasAcceptedPrivacyPolicy(String uid) async {
-    return isPrivacyConsentComplete(await getPrivacyConsent(uid));
-  }
-
-  Future<bool> hasSensitiveAttendanceConsent(String uid) async {
-    final consent = await getPrivacyConsent(uid);
-    return isPrivacyConsentComplete(consent) &&
-        consent?['sensitiveAttendanceConsent'] == true;
-  }
-
-  static bool isPrivacyConsentComplete(Map<String, dynamic>? consent) {
-    if (consent == null ||
-        consent['policyVersion'] != privacyPolicyVersion ||
-        consent['privacyNoticeAcknowledged'] != true) {
-      return false;
-    }
-
-    if (consent['ageGroup'] == 'under14') {
-      final guardianName = consent['guardianName'];
-      final guardianEmail = consent['guardianEmail'];
-      return consent['guardianConsent'] == true &&
-          guardianName is String &&
-          guardianName.trim().isNotEmpty &&
-          guardianEmail is String &&
-          guardianEmail.trim().isNotEmpty;
-    }
-    return consent['ageGroup'] == '14OrOlder';
-  }
-
-  Future<void> savePrivacyConsent({
-    required String uid,
-    required String ageGroup,
-    required bool sensitiveAttendanceConsent,
-    String? guardianName,
-    String? guardianEmail,
-  }) {
-    return _db.collection('users').doc(uid).set({
-      'privacyConsent': {
-        'policyVersion': privacyPolicyVersion,
-        'privacyNoticeAcknowledged': true,
-        'ageGroup': ageGroup,
-        'guardianConsent': ageGroup == 'under14',
-        'guardianName':
-            ageGroup == 'under14' ? guardianName?.trim() : FieldValue.delete(),
-        'guardianEmail':
-            ageGroup == 'under14' ? guardianEmail?.trim() : FieldValue.delete(),
-        'sensitiveAttendanceConsent': sensitiveAttendanceConsent,
-        'recordedAt': FieldValue.serverTimestamp(),
-      },
-    }, SetOptions(merge: true));
-  }
-
-  Future<String> fetchUserRole(String uid) async {
-    final doc = await _db.collection('users').doc(uid).get();
-    final data = doc.data();
-    if (data == null) return 'member';
-    return (data['role'] as String?) ?? 'member';
-  }
-
   Future<List<UserModel>> getStudents() async {
     final snap =
         await _db.collection('users').where('role', isEqualTo: 'student').get();
@@ -173,17 +90,6 @@ class FirestoreService {
     final callable = FirebaseFunctions.instanceFor(region: 'us-central1')
         .httpsCallable('deleteStudentRosterAndAttendance');
     await callable.call({'studentUid': studentUid});
-  }
-
-  Future<bool> requiresPasswordChange(String uid) async {
-    final user = await _db.collection('users').doc(uid).get();
-    return user.data()?['requirePasswordChange'] == true;
-  }
-
-  Future<void> completeStudentPasswordChange(String password) async {
-    final callable = FirebaseFunctions.instanceFor(region: 'us-central1')
-        .httpsCallable('completeStudentPasswordChange');
-    await callable.call({'password': password});
   }
 
   // ─────────────────────────────── Attendance ───────────────────────────────
@@ -507,22 +413,6 @@ class FirestoreService {
     } catch (e) {
       throw Exception('동영상 삭제 실패: $e');
     }
-  }
-
-  // ───────────────────────────────── Tasks ─────────────────────────────────
-
-  Future<void> addTask(String title, DateTime dueDate) {
-    return _db.collection('tasks').add({
-      'title': title,
-      'dueDate': Timestamp.fromDate(dueDate),
-      'submissions': <String, dynamic>{},
-      'createdBy': FirebaseAuth.instance.currentUser?.uid,
-    });
-  }
-
-  Stream<List<Task>> taskList() {
-    return _db.collection('tasks').orderBy('dueDate').snapshots().map(
-        (snap) => snap.docs.map((doc) => Task.fromFirestore(doc)).toList());
   }
 
   // ──────────────────────────────── Helpers ────────────────────────────────

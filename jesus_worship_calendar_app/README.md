@@ -31,7 +31,7 @@ Google Play Console에 업로드할 파일은 `build\app\outputs\bundle\release\
 
 ## Firebase Functions
 
-관리자 학생 추가 기능은 `functions/`의 callable functions를 사용합니다.
+교사의 학생 추가 기능은 `functions/`의 callable functions를 사용합니다.
 Firebase CLI와 Node.js 20 이상이 필요하며, Cloud Functions 배포가 가능한 요금제를 설정한 뒤
 아래 명령으로 함수를 배포하세요.
 
@@ -46,10 +46,9 @@ firebase deploy --only firestore:rules,functions --project jesus-worship-d3648
 출석부 명단 및 출석 기록을 삭제합니다. 학생 삭제는 Firebase Authentication 로그인 계정을
 삭제하지 않습니다. 새 학생은 첫 로그인 시 임시 비밀번호를 변경해야 합니다.
 
-공개 회원가입에서는 `학생` 또는 `부모`만 선택할 수 있습니다. 최초 관리자는 이메일
-`test@naver.com`으로 가입한 뒤 Firebase Console에서 해당 `users/{uid}` 문서의 `role`을
-`admin`으로 직접 지정하세요. `firestore.rules`는 사용자가 자기 역할을 변경하거나
-관리자 문서를 직접 만들지 못하도록 제한합니다. 규칙을 배포하기 전에 Firebase Console의
+앱에는 회원가입 화면이 없습니다. 최초 교사 계정은 Firebase Console의 Authentication에서
+만들고, Firestore의 `users/{uid}` 문서에 `role`을 `admin`으로 직접 지정하세요.
+`firestore.rules`는 사용자가 자기 역할을 변경하거나 교사 문서를 직접 만들지 못하도록 제한합니다. 규칙을 배포하기 전에 Firebase Console의
 현재 규칙을 검토하고, 프로젝트의 기존 데이터 흐름과 비교하세요. 이 규칙은 이 앱에서
 확인한 Firestore 컬렉션 권한을 정의하며, 다른 서비스가 같은 프로젝트를 사용한다면
 해당 접근 규칙을 먼저 병합해야 합니다.
@@ -74,14 +73,15 @@ flutter test
 
 ## 주요 디렉터리
 
-- `lib/features/auth/`: 로그인 및 회원가입
+- `lib/design/`: 화면의 모양 (`*_page_design.dart`), 앱 전체 색 (`theme_design.dart`)
+- `lib/function/`: 화면의 기능 (`*_page_function.dart`), Firebase 로그인 (`auth_service.dart`)
 - `lib/features/calendar/`: 캘린더 화면과 일정 모델
 - `lib/features/attendance/`: 출석 화면과 학생 모델
 - `lib/features/audio/`: 음원 화면과 음원 모델
 - `lib/features/video/`: 영상 목록 및 재생 화면
 - `lib/core/`: 공통 provider, 위젯, Firebase 서비스와 공용 모델
 - `lib/main.dart`: 앱 초기화와 화면 라우트 등록
-- `test/`: Flutter 테스트
+- `test/design/`, `test/function/`: 화면과 기능 테스트
 - `docs/`: 테스트 및 QA 기록
 
-루트 README에서 앱 소개와 시연 화면을 확인할 수 있습니다.
+루트 README에서 앱 소개와 와이어프레임을 확인할 수 있습니다.
