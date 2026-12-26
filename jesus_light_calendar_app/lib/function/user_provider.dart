@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../function/auth_service.dart';
+import 'auth_service.dart';
 
 /// 로그인한 사람의 역할을 여러 화면에 알려 준다.
 class UserProvider extends ChangeNotifier {

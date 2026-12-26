@@ -1,0 +1,31 @@
+rules_version = '2';
+
+// 음원과 영상 파일의 규칙. 제목과 주소의 규칙은 firestore.rules에 있다.
+service firebase.storage {
+  match /b/{bucket}/o {
+    function user() {
+      return firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data;
+    }
+
+    // 회원 정보가 있는 계정만
+    function isMember() {
+      return request.auth != null && user().role in ['admin', 'student'];
+    }
+
+    function isAdmin() {
+      return request.auth != null && user().role == 'admin';
+    }
+
+    match /audios/{file} {
+      allow read: if isMember();
+      allow create: if isAdmin()
+        && request.resource.size <= 50 * 1024 * 1024;
+      allow delete: if isAdmin();
+    }
+
+    match /videos/{file} {
+      allow read: if isMember();
+      allow create, delete: if isAdmin();
+    }
+  }
+}

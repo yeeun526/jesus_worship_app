@@ -6,7 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:table_calendar/table_calendar.dart' show isSameDay;
 
-import '../core/providers/user_provider.dart';
+import '../function/user_provider.dart';
 import '../function/calendar_page_function.dart';
 import '../function/event.dart';
 import '../function/holidays.dart';

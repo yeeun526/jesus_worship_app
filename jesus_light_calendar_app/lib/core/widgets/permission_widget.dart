@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../providers/user_provider.dart';
+import '../../function/user_provider.dart';
 
 class PermissionWidget extends StatelessWidget {
   final String requiredRole;
