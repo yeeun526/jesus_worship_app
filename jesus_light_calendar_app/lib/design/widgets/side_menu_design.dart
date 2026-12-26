@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/providers/user_provider.dart';
+import '../../function/user_provider.dart';
 import '../../function/side_menu_function.dart';
 
 /// 햄버거 버튼을 누르면 왼쪽에서 나오는 메뉴. 기능은 [SideMenuFunction]에 있다.

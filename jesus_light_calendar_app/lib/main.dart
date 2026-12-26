@@ -9,13 +9,14 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
-import 'core/providers/user_provider.dart';
 import 'design/attendance_page_design.dart';
+import 'design/audio_page_design.dart';
 import 'design/login_page_design.dart';
 import 'design/start_page_design.dart';
 import 'design/theme_design.dart';
-import 'features/audio/audio_page.dart';
 import 'features/video/video_page.dart';
+import 'function/audio_playback.dart';
+import 'function/user_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -31,6 +32,8 @@ Future<void> main() async {
     androidProvider:
         kDebugMode ? AndroidProvider.debug : AndroidProvider.playIntegrity,
   );
+
+  await AudioPlayback.init();
 
   runApp(
     ChangeNotifierProvider(

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:jesus_light_calendar_app/core/providers/user_provider.dart';
+import 'package:jesus_light_calendar_app/function/user_provider.dart';
 import 'package:jesus_light_calendar_app/design/calendar_page_design.dart';
 import 'package:jesus_light_calendar_app/design/theme_design.dart';
 import 'package:jesus_light_calendar_app/design/widgets/month_calendar_design.dart';
